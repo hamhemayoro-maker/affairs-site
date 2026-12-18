@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نظام نقاط الشؤون</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#0e1420;--panel:#16202f;--line:#26354b;--text:#e8eef7;--mute:#8fa0b8;--ac:#3d8bff;--gold:#f2b84b;--ok:#35c48b;--bad:#ef5b5b}
+@media(prefers-color-scheme:light){:root{--bg:#eef2f8;--panel:#fff;--line:#d5deea;--text:#14202f;--mute:#5d6e86}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,Tahoma,sans-serif;line-height:1.6;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:1000px;margin:0 auto;padding:12px 14px 100px}
+h1{font-size:1.3rem;margin:4px 0;font-weight:800}h3{margin:0 0 8px}
+.mute,small{color:var(--mute)}small{display:block;font-size:.78rem}
+#nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.tab,.sec{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+.tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;margin:6px 0}
+input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}
+.tools{display:flex;gap:8px}.tools input{margin:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:10px}
+.card{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer}
+.card:hover{border-color:var(--ac)}.nm{flex:1;min-width:0}.nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:42px;height:42px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:800;flex:none;object-fit:cover}
+.pts{color:var(--gold);font-weight:800}
+.go{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer}
+.go:disabled{opacity:.4}
+.bad{color:var(--bad);background:none;border:0;font:inherit;font-size:.8rem;cursor:pointer}
+.log{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.88rem}
+.log:last-child{border:0}
+.head{display:flex;gap:14px;align-items:center}.head .av{width:68px;height:68px;font-size:1.6rem}
+.stats{display:flex;gap:10px;margin-top:10px}.stats div{flex:1;background:var(--bg);border-radius:10px;padding:8px;text-align:center}.stats b{display:block;font-size:1.3rem;color:var(--gold)}
+.badge{display:inline-block;background:var(--ok);color:#06210f;border-radius:20px;padding:2px 10px;font-size:.8rem;font-weight:800}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:var(--panel);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.grp{color:var(--mute);font-size:.8rem;margin:10px 0 4px}
+.act{display:flex;justify-content:space-between;width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;margin-bottom:5px;font:inherit;cursor:pointer;text-align:start}
+.act.on{border-color:var(--ac)}.act b{color:var(--gold)}
+.row{display:flex;gap:10px;align-items:center;margin-top:10px}.row .go{flex:1}
+.qty{display:flex;align-items:center;gap:8px}.qty button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:1.1rem}
+#bar{position:fixed;inset:auto 0 0 0;background:var(--panel);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0));display:none;gap:8px;justify-content:center}
+.rr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.rr select{width:130px;margin:0}
+.rr i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:8px}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ok);color:#06210f;padding:8px 16px;border-radius:20px;font-weight:800;display:none;z-index:30}
+.center{text-align:center;padding:60px 14px}.empty{color:var(--mute);text-align:center;padding:12px}
+@media(min-width:800px){.modal{align-items:center}.sheet{border-radius:16px}}
+</style>
+</head>
+<body>
+<main>
+<h1>نظام نقاط الشؤون</h1>
+<div id="nav"></div>
+<div id="v"></div>
+</main>
+<div id="bar"></div>
+<div class="modal" id="mo"></div>
+<div id="toast"></div>
+
+<script>
+// ===== الإعدادات =====
+var SB_URL = "https://ytfmgtirunfllgwpnwww.supabase.co";
+var SB_KEY = "sb_publishable_hCG4Q5MPSOJMfRgohs4uuw_iuw68Em5";
+
+var sb = supabase.createClient(SB_URL, SB_KEY);
+var $ = function (s) { return document.querySelector(s); };
+function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+var me, role, M = [], A = [], R = [], view = "home", cur = null, q = "", sel = new Set(), lbMode = "week";
+
+function toast(t, bad) { var x = $("#toast"); x.textContent = t; x.style.background = bad ? "var(--bad)" : "var(--ok)"; x.style.color = bad ? "#fff" : "#06210f"; x.style.display = "block"; setTimeout(function () { x.style.display = "none"; }, 2600); }
+function modal(h) { $("#mo").innerHTML = '<div class="sheet">' + h + '</div>'; $("#mo").style.display = "flex"; }
+function closeM() { $("#mo").style.display = "none"; }
+$("#mo").onclick = function (e) { if (e.target.id === "mo") closeM(); };
+function av(m) { return m.avatar ? '<img class="av" src="' + esc(m.avatar) + '" alt="">' : '<div class="av">' + esc((m.name || "?").charAt(0)) + '</div>'; }
+function fmt(d) { return new Date(d).toLocaleString("ar-SA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+function nameOf(id) { var m = M.find(function (x) { return x.discord_id === id; }); return m ? m.name : id; }
+
+// ===== الدخول =====
+function loginScreen() {
+  $("#nav").innerHTML = "";
+  $("#v").innerHTML = '<div class="center"><p>سجّل دخولك بحساب الديسكورد للمتابعة</p><button class="go" id="lg">الدخول بالديسكورد</button></div>';
+  $("#lg").onclick = function () { sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname, scopes: "identify" } }); };
+}
+function denied() {
+  $("#nav").innerHTML = "";
+  $("#v").innerHTML = '<div class="center"><h3>غير مصرح</h3><p class="mute">حسابك ما عنده صلاحية دخول. تواصل مع مسؤول الشؤون.</p><button class="sec" id="lo2">تسجيل خروج</button></div>';
+  $("#lo2").onclick = logout;
+}
+function logout() { sb.auth.signOut().then(function () { location.reload(); }); }
+
+async function init() {
+  var s = (await sb.auth.getSession()).data.session;
+  if (!s) return loginScreen();
+  me = s.user.user_metadata.provider_id;
+  var r = await sb.rpc("my_role");
+  role = r.data;
+  if (!role) return denied();
+  await load();
+  render();
+}
+async function load() {
+  var res = await Promise.all([
+    sb.from("member_totals").select("*").order("name"),
+    sb.from("actions").select("*").eq("active", true).order("sort"),
+    sb.from("ranks").select("*").order("sort")
+  ]);
+  M = res[0].data || []; A = res[1].data || []; R = res[2].data || [];
+}
+
+// ===== الهيكل =====
+function render() {
+  var tabs = [["home", "الأفراد"], ["lb", "الصدارة"]];
+  if (role === "admin") tabs.push(["perm", "الصلاحيات"]);
+  $("#nav").innerHTML = tabs.map(function (t) {
+    var on = view === t[0] || (view === "prof" && t[0] === "home");
+    return '<button class="tab' + (on ? " on" : "") + '" data-t="' + t[0] + '">' + t[1] + '</button>';
+  }).join("") + '<button class="tab" id="lo">خروج (' + (role === "admin" ? "مسؤول" : "شؤون") + ')</button>';
+  $("#lo").onclick = logout;
+  updateBar();
+  ({ home: home, lb: lbView, perm: permView, prof: function () { return profile(cur); } })[view]();
+}
+$("#nav").addEventListener("click", function (e) { var t = e.target.closest("[data-t]"); if (t) { view = t.dataset.t; render(); } });
+
+$("#v").addEventListener("click", function (e) {
+  var c = e.target.closest("[data-c]");
+  if (c) { var id = c.dataset.c; c.checked ? sel.add(id) : sel.delete(id); updateBar(); return; }
+  var u = e.target.closest("[data-u]");
+  if (u) return undo(u.dataset.u);
+  var cd = e.target.closest(".card");
+  if (cd && cd.dataset.id) { cur = cd.dataset.id; view = "prof"; render(); }
+});
+
+function updateBar() {
+  var b = $("#bar");
+  if (view !== "home" || !sel.size) { b.style.display = "none"; return; }
+  b.style.display = "flex";
+  b.innerHTML = '<button class="go" id="bb">إضافة نقاط لـ ' + sel.size + ' أفراد</button><button class="sec" id="bc">إلغاء</button>';
+  $("#bb").onclick = function () { openAdd(Array.from(sel)); };
+  $("#bc").onclick = function () { sel.clear(); list(); updateBar(); };
+}
+
+// ===== الأفراد =====
+function home() {
+  $("#v").innerHTML = '<div class="tools"><input id="q" type="search" placeholder="ابحث بالاسم أو الرقم الوظيفي" value="' + esc(q) + '"><button class="sec" id="am">+ فرد</button></div><div id="list"></div><div class="box"><b>آخر العمليات</b><div id="rc"></div></div>';
+  $("#q").oninput = function (e) { q = e.target.value; list(); };
+  $("#am").onclick = addMember;
+  list(); recent();
+}
+function list() {
+  var s = q.trim().toLowerCase();
+  var L = M.filter(function (m) { return !s || m.name.toLowerCase().indexOf(s) > -1 || (m.job_number || "").toLowerCase().indexOf(s) > -1 || m.discord_id.indexOf(s) > -1; });
+  $("#list").innerHTML = L.length ? '<div class="grid">' + L.map(function (m) {
+    return '<div class="card" data-id="' + esc(m.discord_id) + '"><input type="checkbox" data-c="' + esc(m.discord_id) + '"' + (sel.has(m.discord_id) ? " checked" : "") + '>' + av(m) + '<div class="nm" dir="auto"><b>' + esc(m.name) + '</b><small>' + esc(m.job_number || "") + '</small></div><span class="pts">' + Number(m.total) + '</span></div>';
+  }).join("") + '</div>' : '<div class="empty">لا توجد نتائج</div>';
+}
+function logRow(l, withName) {
+  return '<div class="log"><div dir="auto">' + (withName ? '<b>' + esc(nameOf(l.member_id)) + '</b> · ' : '') + esc(l.action_name) + (l.quantity > 1 ? ' ×' + l.quantity : '') + (l.ticket ? ' · تكت: ' + esc(l.ticket) : '') + '<small>' + fmt(l.created_at) + ' · بواسطة ' + esc(nameOf(l.added_by)) + '</small></div><div><b class="pts">+' + l.points + '</b>' + (role === "admin" ? '<br><button class="bad" data-u="' + l.id + '">تراجع</button>' : '') + '</div></div>';
+}
+async function recent() {
+  var r = await sb.from("point_logs").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(10);
+  var el = $("#rc"); if (!el) return;
+  el.innerHTML = (r.data || []).map(function (l) { return logRow(l, true); }).join("") || '<div class="empty">لا توجد عمليات بعد</div>';
+}
+async function undo(id) {
+  if (!confirm("تأكيد التراجع عن هذه العملية؟")) return;
+  var r = await sb.from("point_logs").update({ deleted_at: new Date().toISOString(), deleted_by: me }).eq("id", id);
+  if (r.error) return toast(r.error.message, 1);
+  toast("تم التراجع"); await load(); render();
+}
+function addMember() {
+  modal('<h3>إضافة فرد يدوي</h3><input id="nn" placeholder="الاسم"><input id="nj" placeholder="الرقم الوظيفي"><div class="row"><button class="go" id="ns">إضافة</button></div>');
+  $("#ns").onclick = async function () {
+    var n = $("#nn").value.trim(); if (!n) return toast("اكتب الاسم", 1);
+    var r = await sb.from("members").insert({ name: n, job_number: $("#nj").value.trim() || null, rank_id: R.length ? R[0].id : null });
+    if (r.error) return toast(r.error.message, 1);
+    closeM(); toast("تمت الإضافة"); await load(); render();
+  };
+}
+
+// ===== الملف التعريفي =====
+async function profile(id) {
+  var m = M.find(function (x) { return x.discord_id === id; });
+  if (!m) { view = "home"; return render(); }
+  var r = await sb.from("point_logs").select("*").eq("member_id", id).is("deleted_at", null).order("created_at", { ascending: false }).limit(50);
+  var rk = R.find(function (x) { return x.id === m.rank_id; });
+  var nx = R.filter(function (x) { return x.min_points != null && x.min_points <= m.total && (!rk || x.sort > rk.sort); }).pop();
+  var pos = M.slice().sort(function (a, b) { return b.total - a.total; }).findIndex(function (x) { return x.discord_id === id; }) + 1;
+  var adm = role === "admin" ? '<div class="box"><b>تعديل (مسؤول)</b><select id="er"><option value="">بدون رتبة</option>' + R.map(function (x) { return '<option value="' + x.id + '"' + (x.id === m.rank_id ? " selected" : "") + '>' + esc(x.name) + '</option>'; }).join("") + '</select><input id="ej" placeholder="الرقم الوظيفي" value="' + esc(m.job_number || "") + '"><button class="sec" id="es">حفظ</button></div>' : "";
+  $("#v").innerHTML = '<button class="sec" id="bk">رجوع</button><div class="box"><div class="head">' + av(m) + '<div class="nm" dir="auto"><h3>' + esc(m.name) + '</h3><small>الرقم الوظيفي: ' + esc(m.job_number || "-") + ' · الرتبة: ' + esc(rk ? rk.name : "-") + '</small>' + (nx ? '<span class="badge">جاهز للترقية: ' + esc(nx.name) + '</span>' : '') + '</div></div><div class="stats"><div><b>' + Number(m.total) + '</b>إجمالي</div><div><b>' + Number(m.week_total) + '</b>هذا الأسبوع</div><div><b>#' + pos + '</b>الترتيب</div></div><div class="row"><button class="go" id="ap">أضف نقاط</button></div></div>' + adm + '<div class="box"><b>السجل</b>' + ((r.data || []).map(function (l) { return logRow(l, false); }).join("") || '<div class="empty">لا توجد عمليات</div>') + '</div>';
+  $("#bk").onclick = function () { view = "home"; render(); };
+  $("#ap").onclick = function () { openAdd([id]); };
+  if (role === "admin") $("#es").onclick = async function () {
+    var u = await sb.from("members").update({ rank_id: $("#er").value || null, job_number: $("#ej").value.trim() || null }).eq("discord_id", id);
+    if (u.error) return toast(u.error.message, 1);
+    toast("تم الحفظ"); await load(); render();
+  };
+}
+
+// ===== إضافة النقاط (فرد أو جماعي) =====
+function openAdd(ids) {
+  var act = null, qty = 1;
+  var names = ids.map(nameOf).map(esc).join("، ");
+  var groups = A.map(function (a) { return a.grp; }).filter(function (g, i, arr) { return arr.indexOf(g) === i; });
+  modal('<h3>إضافة نقاط</h3><small dir="auto">' + names + '</small>' + groups.map(function (g) {
+    return '<div class="grp">' + esc(g) + '</div>' + A.filter(function (a) { return a.grp === g; }).map(function (a) { return '<button class="act" data-a="' + a.id + '"><span>' + esc(a.name) + '</span><b>' + a.points + '</b></button>'; }).join("");
+  }).join("") + '<input id="tk" placeholder="رقم أو رابط التكت (اختياري)"><div class="row"><div class="qty"><button id="qm">−</button><b id="qn">1</b><button id="qp">+</button></div><button class="go" id="gs" disabled>اختر إجراء</button></div>');
+  function upd() { $("#qn").textContent = qty; var g = $("#gs"); if (act) { g.disabled = false; g.textContent = "إضافة " + (act.points * qty) + " نقطة" + (ids.length > 1 ? " لكل فرد" : ""); } }
+  document.querySelectorAll(".act").forEach(function (b) {
+    b.onclick = function () { act = A.find(function (a) { return String(a.id) === b.dataset.a; }); document.querySelectorAll(".act").forEach(function (x) { x.classList.remove("on"); }); b.classList.add("on"); upd(); };
+  });
+  $("#qm").onclick = function () { if (qty > 1) qty--; upd(); };
+  $("#qp").onclick = function () { if (qty < 24) qty++; upd(); };
+  $("#gs").onclick = async function () {
+    var g = $("#gs"); g.disabled = true;
+    var batch = ids.length > 1 ? crypto.randomUUID() : null, tk = $("#tk").value.trim() || null;
+    var r = await sb.from("point_logs").insert(ids.map(function (id) { return { member_id: id, action_id: act.id, action_name: act.name, quantity: qty, points: act.points * qty, ticket: tk, added_by: me, batch_id: batch }; }));
+    if (r.error) { g.disabled = false; return toast(r.error.message, 1); }
+    closeM(); sel.clear(); toast("تمت الإضافة"); await load(); render();
+  };
+}
+
+// ===== لوحة الصدارة =====
+function lbView() {
+  var k = lbMode === "week" ? "week_total" : "total";
+  var L = M.slice().sort(function (a, b) { return b[k] - a[k]; }).slice(0, 25);
+  $("#v").innerHTML = '<div class="tools"><button class="tab' + (lbMode === "week" ? " on" : "") + '" id="w1">هذا الأسبوع</button><button class="tab' + (lbMode === "all" ? " on" : "") + '" id="w2">الكل</button></div><div class="grid">' + L.map(function (m, i) {
+    return '<div class="card" data-id="' + esc(m.discord_id) + '"><b>#' + (i + 1) + '</b>' + av(m) + '<div class="nm" dir="auto"><b>' + esc(m.name) + '</b></div><span class="pts">' + Number(m[k]) + '</span></div>';
+  }).join("") + '</div>';
+  $("#w1").onclick = function () { lbMode = "week"; lbView(); };
+  $("#w2").onclick = function () { lbMode = "all"; lbView(); };
+}
+
+// ===== الصلاحيات (للمسؤول) =====
+async function permView() {
+  var res = await Promise.all([sb.from("guild_roles").select("*").order("position", { ascending: false }), sb.from("role_permissions").select("*")]);
+  var pm = {}; (res[1].data || []).forEach(function (x) { pm[x.role_id] = x.level; });
+  var rs = res[0].data || [];
+  var opts = [["", "بدون"], ["member", "فرد"], ["officer", "شؤون"], ["admin", "مسؤول"]];
+  $("#v").innerHTML = '<div class="box"><p class="mute">اختر مستوى كل رتبة: فرد تنحسب له النقاط، شؤون تدخل وتضيف، مسؤول صلاحيات كاملة. التطبيق على الأفراد يتم خلال 5 دقائق.</p>' + (rs.map(function (x) {
+    var col = ("000000" + (x.color || 10070709).toString(16)).slice(-6);
+    return '<div class="rr"><span dir="auto"><i style="background:#' + col + '"></i>' + esc(x.name) + '</span><select data-r="' + esc(x.role_id) + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + ((pm[x.role_id] || "") === o[0] ? " selected" : "") + '>' + o[1] + '</option>'; }).join("") + '</select></div>';
+  }).join("") || '<div class="empty">ما فيه رتب بعد. شغّل البوت أول ليسحبها من السيرفر.</div>') + '</div>';
+  document.querySelectorAll("[data-r]").forEach(function (s) {
+    s.onchange = async function () {
+      var r = s.value ? await sb.from("role_permissions").upsert({ role_id: s.dataset.r, level: s.value }) : await sb.from("role_permissions").delete().eq("role_id", s.dataset.r);
+      toast(r.error ? r.error.message : "تم الحفظ", !!r.error);
+    };
+  });
+}
+
+init();
+</script>
+</body>
+</html>
